@@ -24,55 +24,36 @@ export default function LoginPage() {
     }),
     onSubmit: async (values) => {
       setSubmitting(true);
-      try {
-        const res = await fetch("http://localhost:8000/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(values),
-        });
+      
+      // ✅ DEMO MODE: Skip backend validation and accept any credentials
+      setTimeout(() => {
+        const demoUser = {
+          userId: Date.now(),
+          name: "Demo User",
+          email: values.email,
+          role: "customer",
+          phone: "0555555555",
+          timezone: "Asia/Riyadh",
+          currency: "SAR",
+          isAccountVerified: true,
+          profileComplete: true
+        };
 
-        const data = await res.json();
-        console.log("🔹 Login Response:", data);
-
-        // ❌ في حالة فشل الطلب أو رسالة خطأ من السيرفر
-        if (!res.ok || !data.success) {
-          throw new Error(data?.message?.ar || "فشل تسجيل الدخول، تحقق من البيانات");
-        }
-        
-        // ✅ استخراج البيانات المطلوبة من الاستجابة
-        const { user, accessToken, refreshToken, timezone, currency } = data.data;
-
-        // ✅ تخزين التوكن وبيانات المستخدم داخل الـ AuthContext بدلاً من localStorage
+        // ✅ Save user data for demo
         if (auth && typeof auth.setAuth === "function") {
           auth.setAuth({
-            token: accessToken,
-            refresh: refreshToken,
-            user: {
-              userId: user.id,
-              name: user.name,
-              email: user.email,
-              role: user.role,
-              phone: user.phone,
-              timezone,
-              currency,
-              isAccountVerified: user.isAccountVerified,
-            },
+            token: "demo-token-" + Date.now(),
+            user: demoUser,
           });
+        } else {
+          localStorage.setItem("laqtaha_token", "demo-token-" + Date.now());
+          localStorage.setItem("laqtaha_user", JSON.stringify(demoUser));
         }
 
-        // ✅ التوجيه بناءً على حالة التحقق من الحساب
-        if (!user.isAccountVerified) {
-          router.replace("/chat");
-          return;
-        }
-
+        // ✅ Navigate directly to chat
         router.replace("/chat");
-      } catch (err) {
-        console.error("❌ login error:", err);
-        alert(err.message || "حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.");
-      } finally {
         setSubmitting(false);
-      }
+      }, 500);
     },
   });
 

@@ -1,7 +1,7 @@
 // ✅ LOGIC ONLY
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 export const SIDEBAR_ITEMS = [
@@ -32,13 +32,18 @@ export default function useSettingsLayout() {
     return match?.label || "الإعدادات";
   }, [pathname]);
 
+  // ✅ Memoize handlers
+  const openMenu = useCallback(() => setMobileOpen(true), []);
+  const closeMenu = useCallback(() => setMobileOpen(false), []);
+  const navigateToRoot = useCallback(() => router.push("/settings"), [router]);
+
   return {
     pathname,
     mobileOpen,
     currentTabLabel,
-    openMenu: () => setMobileOpen(true),
-    closeMenu: () => setMobileOpen(false),
-    navigateToRoot: () => router.push("/settings"),
+    openMenu,
+    closeMenu,
+    navigateToRoot,
     sidebarItems: SIDEBAR_ITEMS,
   };
 }

@@ -5,13 +5,14 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import styles from "./bills.module.css";
 import { useBillsLogic } from "./useBillsLogic";
 
+// ✅ Memoize formatter outside component to prevent recreation
+const currencyFormatter = new Intl.NumberFormat("ar-EG", {
+  style: "currency",
+  currency: "SAR",
+});
+
 function formatCurrency(val) {
-  return new Intl.NumberFormat("ar-EG", {
-    style: "currency",
-    currency: "SAR",
-  })
-    .format(val)
-    .replace("SAR", "ر.س");
+  return currencyFormatter.format(val).replace("SAR", "ر.س");
 }
 
 // ✅ Memoized stat card component
@@ -110,6 +111,18 @@ function BillsClient() {
     setSortBy(e.target.value);
   }, [setSortBy]);
 
+  // ✅ Memoize rendered table rows
+  const renderedTableRows = useMemo(
+    () => bills.map((b, idx) => <TableRow key={b.id} bill={b} index={idx} />),
+    [bills]
+  );
+
+  // ✅ Memoize rendered bill cards for mobile
+  const renderedBillCards = useMemo(
+    () => bills.map((b) => <BillCard key={b.id} bill={b} />),
+    [bills]
+  );
+
   // ✅ Memoize loading/error/empty states
   const contentDisplay = useMemo(() => {
     if (loading) return <div className={styles.center}>جاري تحميل البيانات...</div>;
@@ -200,17 +213,13 @@ function BillsClient() {
                             </tr>
                           </thead>
                           <tbody>
-                            {bills.map((b, idx) => (
-                              <TableRow key={b.id} bill={b} index={idx} />
-                            ))}
+                            {renderedTableRows}
                           </tbody>
                         </table>
                       </div>
                     ) : (
                       <div className="d-flex flex-column gap-3">
-                        {bills.map((b) => (
-                          <BillCard key={b.id} bill={b} />
-                        ))}
+                        {renderedBillCards}
                       </div>
                     )}
                   </>

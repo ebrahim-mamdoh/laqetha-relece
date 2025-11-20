@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import styles from "./profile.module.css";
 
-export default function Profile() {
+function Profile() {
   const [userData, setUserData] = useState({
     firstName: "",
     email: "",
@@ -27,7 +27,8 @@ export default function Profile() {
     fetchUser();
   }, []);
 
-  const handleSubmit = async (e) => {
+  // ✅ Memoize handlers
+  const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
     setLoading(true);
 
@@ -40,15 +41,19 @@ export default function Profile() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userData]);
 
-  const handleImageChange = (e) => {
+  const handleImageChange = useCallback((e) => {
     const file = e.target.files[0];
     if (file) {
       const imageUrl = URL.createObjectURL(file);
       setUserData((prev) => ({ ...prev, image: imageUrl }));
     }
-  };
+  }, []);
+
+  const handleInputChange = useCallback((field) => (e) => {
+    setUserData((prev) => ({ ...prev, [field]: e.target.value }));
+  }, []);
 
   return (
   <>
@@ -102,9 +107,7 @@ export default function Profile() {
                     type="text"
                     className={`${styles.formInput} form-control`}
                     value={userData.firstName}
-                    onChange={(e) =>
-                      setUserData({ ...userData, firstName: e.target.value })
-                    }
+                    onChange={handleInputChange('firstName')}
                   />
                 </div>
               
@@ -117,9 +120,7 @@ export default function Profile() {
                     type="email"
                    className={`${styles.formInput} form-control`}
                     value={userData.email}
-                    onChange={(e) =>
-                      setUserData({ ...userData, email: e.target.value })
-                    }
+                    onChange={handleInputChange('email')}
                   />
                 </div>
                 <div className="col-md-6 mb-3">
@@ -128,9 +129,7 @@ export default function Profile() {
                     type="text"
                     className={`${styles.formInput} form-control`}
                     value={userData.phone}
-                    onChange={(e) =>
-                      setUserData({ ...userData, phone: e.target.value })
-                    }
+                    onChange={handleInputChange('phone')}
                   />
                 </div>
               </div>
@@ -144,3 +143,5 @@ export default function Profile() {
   </>
   );
 }
+
+export default React.memo(Profile);

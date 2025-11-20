@@ -1,7 +1,7 @@
 // FILE: app/dashboard/advance/useAdvanceLogic.js
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 
@@ -23,12 +23,29 @@ export function useAdvanceLogic() {
     refetchOnWindowFocus: false,
   });
 
-  const connectedActive = users.filter((u) => u.status === "online" && u.isActive);
-  const connectedInactive = users.filter((u) => u.status === "online" && !u.isActive);
-  const disconnected = users.filter((u) => u.status === "offline");
-  const favorites = users.filter((u) => u.isFavorite);
+  // ✅ Memoize filtered arrays to prevent recalculation on every render
+  const connectedActive = useMemo(
+    () => users.filter((u) => u.status === "online" && u.isActive),
+    [users]
+  );
+  
+  const connectedInactive = useMemo(
+    () => users.filter((u) => u.status === "online" && !u.isActive),
+    [users]
+  );
+  
+  const disconnected = useMemo(
+    () => users.filter((u) => u.status === "offline"),
+    [users]
+  );
+  
+  const favorites = useMemo(
+    () => users.filter((u) => u.isFavorite),
+    [users]
+  );
 
-  const getFiltered = () => {
+  // ✅ Memoize getFiltered function
+  const getFiltered = useCallback(() => {
     switch (filter) {
       case "active":
         return connectedActive;
@@ -41,7 +58,7 @@ export function useAdvanceLogic() {
       default:
         return [];
     }
-  };
+  }, [filter, connectedActive, connectedInactive, disconnected, favorites]);
 
   return {
     filter,

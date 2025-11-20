@@ -1,67 +1,65 @@
+"use client";
 import React from 'react'
 import styles from "./general.module.css";
-export default function page() {
-  return (<>
-  <div className={`${styles.notificationsPage}`}>
-    <h2 className={`${styles.title}`}>الاعدادات العامه</h2>
-    <div className={`${styles.settingsItem}`}>
-      <div className={`${styles.label}`}>المظهر</div>
-      <div className="dropdown">
-        <select className={`${styles.dropdown}`}>
-          <option value="all"> الداكن</option>
-          <option value="mentions">الفاتح</option>
-        </select>
-      </div>
+
+// ✅ Memoized select component
+const SettingSelect = React.memo(({ label, description, options, value = options[0] }) => (
+  <div className={`${styles.settingsItem}`}>
+    <div>
+      <div className={`${styles.label}`}>{label}</div>
+      {description && <p className={`${styles.description}`}>{description}</p>}
     </div>
-    <div className={`${styles.settingsItem}`}>
-      <div className={`${styles.label}`}>اللغة</div>
-      <div className="dropdown">
-        <select className={`${styles.dropdown}`}>
-          <option value="all"> العربيه</option>
-          <option value="mentions">الانجليزيه</option>
-        </select>
-      </div>
+    <div className="dropdown">
+      <select className={`${styles.dropdown}`} defaultValue={value}>
+        {options.map((opt, idx) => (
+          <option key={idx} value={opt}>{opt}</option>
+        ))}
+      </select>
     </div>
-      <div className={`${styles.settingsItem}`}>
+  </div>
+));
+SettingSelect.displayName = 'SettingSelect';
+
+function GeneralSettings() {
+  return (
+    <div className={`${styles.notificationsPage}`}>
+      <h2 className={`${styles.title}`}>الاعدادات العامه</h2>
+      
+      <SettingSelect 
+        label="المظهر" 
+        options={["الداكن", "الفاتح"]} 
+      />
+      
+      <SettingSelect 
+        label="اللغة" 
+        options={["العربيه", "الانجليزيه"]} 
+      />
+      
+      <SettingSelect 
+        label="لغة التعليق الصوتي" 
+        description="حدد اللغة التي تود التحدث بها مع البرنامج بشكل صوتي"
+        options={["تلقائي", "العربيه", "الانجليزيه"]} 
+      />
+      
+      <SettingSelect 
+        label="الدولة" 
+        description="لا يمكن تعديل هذا الخيار"
+        options={["م.ع.السعودية"]} 
+      />
+
+      <div className={`${styles.lastSettingsItem}`}>
         <div>
-      <div className={`${styles.label}`}> لغة التعليق الصوتي</div>
-        <p className={`${styles.description}`}>حدد اللغة التي تود التحدث بها مع البرنامج بشكل صوتي </p>
-        </div>
-      <div className="dropdown">
-        <select className={`${styles.dropdown}`}>
-          <option value="all"> تلقائي</option>
-          <option value="mentions">العربيه</option>
-          <option value="mentions">الانجليزيه</option>
-        </select>
-      </div>
-    </div>
-    <div className={`${styles.settingsItem}`}>
-            <div>
-          <div className={`${styles.label}`}> الدولة</div>
-            <p className={`${styles.description}`}>لا يمكن تعديل هذا الخيار</p>
-            </div>
-          <div className="dropdown">
-            <select className={`${styles.dropdown}`}>
-              <option value="all"> م.ع.السعودية</option>
-            </select>
-          </div>
-        </div>
-  <div className={`${styles.lastSettingsItem}`}>
-          <div>
-        <div className={`${styles.label}`}> المدينة</div>
+          <div className={`${styles.label}`}>المدينة</div>
           <p className={`${styles.description}`}>حدد المدينة التي تتواجد بها حاليا</p>
-          </div>
+        </div>
         <div className="dropdown">
           <select className={`${styles.dropdown}`}>
-            <option value="all"> جده</option>
-            <option value="mentions">تفعيل</option>
+            <option value="all">جده</option>
           </select>
         </div>
       </div>
-    
-
-  </div>
-
-  </>
+    </div>
   )
 }
+
+export default React.memo(GeneralSettings);

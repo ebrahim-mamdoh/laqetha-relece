@@ -1,8 +1,9 @@
+"use client";
 import React from 'react'
 import styles from "./notifications.module.css";
 
-export default function page() {
-  return (<>
+function NotificationsSettings() {
+  return (
   <div className={`${styles.notificationsPage}`}>
     <h2 className={`${styles.title}`}>الاشعارات</h2>
     <div className={`${styles.settingsItem}`}>
@@ -26,9 +27,8 @@ export default function page() {
         </select>
       </div>
     </div>
-
   </div>
-
-  </>
   )
 }
+
+export default React.memo(NotificationsSettings);

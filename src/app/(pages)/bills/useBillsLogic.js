@@ -101,10 +101,11 @@ export function useBillsLogic() {
     const threeMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 2, 1);
 
     bills.forEach((b) => {
-      total += b.amount;
+      const amount = b.amount;
+      total += amount;
       const d = new Date(b.date);
-      if (d >= startOfMonth) thisMonth += b.amount;
-      if (d >= threeMonthsAgo) last3Months += b.amount;
+      if (d >= startOfMonth) thisMonth += amount;
+      if (d >= threeMonthsAgo) last3Months += amount;
     });
 
     return { total, thisMonth, last3Months };

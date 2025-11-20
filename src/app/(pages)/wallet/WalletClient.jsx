@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import useWalletLogic from "./useWalletLogic";
 import TransactionsList from "./components/TransactionsList/TransactionsList";
-import BalanceCard from "./components/Balance/balance.module.css";
+import BalanceCard from "./components/Balance/balance";
 import dynamic from "next/dynamic";
 import { SkeletonCard, SkeletonChart } from "@/components/Skeleton";
 
@@ -21,14 +21,11 @@ const BarChart = dynamic(() => import("./components/BarChart/BarChart"), {
 import styles from "./wallet.module.css";
 
 // ✅ Memoized stat card component
-const StatCard = React.memo(({ title, data, percent }) => (
+const StatCard = React.memo(({ title, data, percent, chartData }) => (
   <div className={styles.statCard}>
     <h6 className={styles.cardTitle}>{title}</h6>
     <DonutChart
-      data={[
-        { name: "used", value: data.paid || data.top },
-        { name: "left", value: data.rest },
-      ]}
+      data={chartData}
       centerLabel={`${percent}%`}
     />
     <div className={styles.amount}>
@@ -40,6 +37,31 @@ StatCard.displayName = 'StatCard';
 
 function WalletClient() {
   const { data, isLoading, error } = useWalletLogic();
+
+  // ✅ Memoize chart data to prevent recalculations
+  const overallChartData = useMemo(() => {
+    if (!data?.overall) return [];
+    return [
+      { name: "used", value: data.overall.used },
+      { name: "left", value: data.overall.left },
+    ];
+  }, [data?.overall]);
+
+  const paymentsChartData = useMemo(() => {
+    if (!data?.payments) return [];
+    return [
+      { name: "used", value: data.payments.paid || data.payments.top },
+      { name: "left", value: data.payments.rest },
+    ];
+  }, [data?.payments]);
+
+  const topupChartData = useMemo(() => {
+    if (!data?.topup) return [];
+    return [
+      { name: "used", value: data.topup.paid || data.topup.top },
+      { name: "left", value: data.topup.rest },
+    ];
+  }, [data?.topup]);
 
   // ✅ Memoize loading state
   const loadingDisplay = useMemo(() => (
@@ -76,10 +98,7 @@ function WalletClient() {
         <div className={`row ${styles.topRow}`}>
           <div className="col-md-3">
             <DonutChart
-              data={[
-                { name: "used", value: data.overall.used },
-                { name: "left", value: data.overall.left },
-              ]}
+              data={overallChartData}
               centerLabel={`${data.overall.percent}%`}
             />
           </div>
@@ -96,7 +115,8 @@ function WalletClient() {
                 <StatCard 
                   title="المدفوعات" 
                   data={data.payments} 
-                  percent={data.paymentsPercent} 
+                  percent={data.paymentsPercent}
+                  chartData={paymentsChartData}
                 />
               </div>
 
@@ -104,7 +124,8 @@ function WalletClient() {
                 <StatCard 
                   title="الشحن" 
                   data={data.topup} 
-                  percent={data.topupPercent} 
+                  percent={data.topupPercent}
+                  chartData={topupChartData}
                 />
               </div>
             </div>

@@ -1,7 +1,10 @@
+"use client";
 import React from 'react'
 import styles from "./deleteAcc.module.css";
-export default function page() {
-  return (<> 
+
+function DeleteAccount() {
+  return ( 
+   <>
    <h2 className={`${styles.title}`}>الملف الشخصي</h2>
   <div className={`${styles.lastSettingsItem}`}>
           <div>
@@ -38,9 +41,8 @@ export default function page() {
               
               </div>
               </form>
-                    
-  
-  
   </>
   )
 }
+
+export default React.memo(DeleteAccount);

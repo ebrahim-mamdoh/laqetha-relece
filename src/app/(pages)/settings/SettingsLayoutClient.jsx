@@ -1,11 +1,31 @@
 "use client";
 
+import React, { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import useSettingsLayout from "./useSettingsLayout";
 import styles from "./setLayout.module.css";
 
-export default function SettingsLayoutClient({ children }) {
+// ✅ Memoize sidebar item component
+const SidebarItem = React.memo(({ item, active }) => (
+  <Link
+    href={item.href}
+    className={`${styles.navItem} ${active ? styles.active : ""}`}
+  >
+    <span>{item.label}</span>
+  </Link>
+));
+SidebarItem.displayName = 'SidebarItem';
+
+// ✅ Memoize mobile nav item
+const MobileNavItem = React.memo(({ item }) => (
+  <Link href={item.href} className={styles.mobileNavItem}>
+    {item.label}
+  </Link>
+));
+MobileNavItem.displayName = 'MobileNavItem';
+
+function SettingsLayoutClient({ children }) {
   const {
     pathname,
     currentTabLabel,
@@ -18,6 +38,49 @@ export default function SettingsLayoutClient({ children }) {
 
   const isSubRoute = pathname !== "/settings";
 
+  // ✅ Memoize rendered sidebar items
+  const renderedSidebarItems = useMemo(
+    () => sidebarItems.map((item) => {
+      const active = pathname.startsWith(item.href);
+      return <SidebarItem key={item.id} item={item} active={active} />;
+    }),
+    [sidebarItems, pathname]
+  );
+
+  // ✅ Memoize rendered mobile nav items
+  const renderedMobileItems = useMemo(
+    () => sidebarItems.map((item) => <MobileNavItem key={item.id} item={item} />),
+    [sidebarItems]
+  );
+
+  // ✅ Memoize animation variants
+  const pageVariants = useMemo(
+    () => ({
+      initial: { opacity: 0, x: 20 },
+      animate: { opacity: 1, x: 0 },
+      exit: { opacity: 0, x: -20 },
+    }),
+    []
+  );
+
+  const overlayVariants = useMemo(
+    () => ({
+      initial: { opacity: 0 },
+      animate: { opacity: 1 },
+      exit: { opacity: 0 },
+    }),
+    []
+  );
+
+  const drawerVariants = useMemo(
+    () => ({
+      initial: { x: "100%" },
+      animate: { x: 0 },
+      exit: { x: "100%" },
+    }),
+    []
+  );
+
   return (
     <div className={`container-fluid ${styles.settingsWrapper}`} dir="rtl">
       <div className="row g-3">
@@ -26,20 +89,7 @@ export default function SettingsLayoutClient({ children }) {
          <aside className={`col-md-3 ${styles.sidebar} d-none d-md-block`}>
           <div className={styles.sidebarInner}>
             <nav className={styles.navList}>
-              {sidebarItems.map((item) => {
-                const active = pathname.startsWith(item.href);
-                return (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={`${styles.navItem} ${
-                      active ? styles.active : ""
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
+              {renderedSidebarItems}
             </nav>
           </div>
         </aside>
@@ -67,10 +117,10 @@ export default function SettingsLayoutClient({ children }) {
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              transition={{ duration: 0.25 }}
+              initial={pageVariants.initial}
+              animate={pageVariants.animate}
+              exit={pageVariants.exit}
+              transition={{ duration: 0.2 }}
               className={styles.motionInner}
             >
               {children}
@@ -84,15 +134,15 @@ export default function SettingsLayoutClient({ children }) {
         {mobileOpen && (
           <motion.aside
             className={styles.mobileOverlay}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            initial={overlayVariants.initial}
+            animate={overlayVariants.animate}
+            exit={overlayVariants.exit}
           >
             <motion.div
               className={styles.mobileDrawer}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
+              initial={drawerVariants.initial}
+              animate={drawerVariants.animate}
+              exit={drawerVariants.exit}
             >
               <div className={styles.mobileDrawerHeader}>
                 <button className={styles.closeBtn} onClick={closeMenu}>
@@ -102,15 +152,7 @@ export default function SettingsLayoutClient({ children }) {
               </div>
 
               <nav className={styles.mobileNavList}>
-                {sidebarItems.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={styles.mobileNavItem}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
+                {renderedMobileItems}
               </nav>
             </motion.div>
           </motion.aside>
@@ -119,3 +161,6 @@ export default function SettingsLayoutClient({ children }) {
     </div>
   );
 }
+
+// ✅ Export memoized version
+export default React.memo(SettingsLayoutClient);

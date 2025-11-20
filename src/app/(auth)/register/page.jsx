@@ -41,55 +41,34 @@ export default function RegisterPage() {
 
  onSubmit: async (values) => {
   setSubmitting(true);
-  try {
-    const res = await fetch("http://localhost:8000/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: `${values.firstName} ${values.lastName}`,
-        email: values.email,
-        password: values.password,
-        phone: "055487921", // مؤقتاً
-        role: "customer",
-      }),
-    });
+  
+  // ✅ DEMO MODE: Skip backend validation and accept any input
+  setTimeout(() => {
+    const demoUser = {
+      id: Date.now(),
+      name: `${values.firstName} ${values.lastName}`,
+      email: values.email,
+      phone: values.phone,
+      role: "customer",
+      isAccountVerified: true,
+      profileComplete: true
+    };
 
-    const data = await res.json();
-    console.log("REGISTER RESPONSE:", data);
-
-    if (!res.ok || data.success === false) {
-      // ✅ لو فيه قائمة أخطاء من السيرفر (errors array)
-      if (data.errors && Array.isArray(data.errors)) {
-        const newErrors = {};
-        data.errors.forEach((err) => {
-          newErrors[err.field] = err.message;
-        });
-
-        // نحدّث أخطاء Formik لعرضها تحت كل حقل
-        formik.setErrors(newErrors);
-      } else {
-        // أو نعرض رسالة عامة لو مفيش تفاصيل حقول
-        alert(data.message?.ar || "حدث خطأ أثناء التسجيل");
-      }
-      return;
-    }
-
-    // ✅ نجاح التسجيل
+    // ✅ Save user data for demo
     if (auth && typeof auth.setAuth === "function") {
-      auth.setAuth({ token: "server-token", user: data.data });
+      auth.setAuth({ 
+        token: "demo-token-" + Date.now(), 
+        user: demoUser 
+      });
     } else {
-      localStorage.setItem("laqtaha_token", "server-token");
-      localStorage.setItem("laqtaha_user", JSON.stringify(data.data));
+      localStorage.setItem("laqtaha_token", "demo-token-" + Date.now());
+      localStorage.setItem("laqtaha_user", JSON.stringify(demoUser));
     }
 
-    alert(data.message?.ar || "تم التسجيل بنجاح!");
-    router.replace("/otp");
-  } catch (err) {
-    console.error("REGISTER ERROR:", err);
-    alert("فشل الاتصال بالخادم أو حدث خطأ غير متوقع");
-  } finally {
+    // ✅ Navigate directly to chat
+    router.replace("/chat");
     setSubmitting(false);
-  }
+  }, 500);
 },
 
   });

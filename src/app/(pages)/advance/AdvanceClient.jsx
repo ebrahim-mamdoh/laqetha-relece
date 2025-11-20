@@ -40,15 +40,39 @@ function AdvanceClient() {
     getFiltered,
   } = useAdvanceLogic();
 
-  // ✅ Memoize renderUsers function to prevent re-creation
-  const renderUsers = useCallback((users) => 
-    users.map((user) => <UserCard key={user.id} user={user} />)
-  , []);
-
   // ✅ Memoize filter change handler
   const handleFilterChange = useCallback((e) => {
     setFilter(e.target.value);
   }, [setFilter]);
+
+  // ✅ Memoize filtered data for mobile view
+  const filteredUsers = useMemo(() => getFiltered(), [getFiltered]);
+
+  // ✅ Memoize rendered user lists
+  const renderedConnectedActive = useMemo(
+    () => connectedActive.map((user) => <UserCard key={user.id} user={user} />),
+    [connectedActive]
+  );
+
+  const renderedConnectedInactive = useMemo(
+    () => connectedInactive.map((user) => <UserCard key={user.id} user={user} />),
+    [connectedInactive]
+  );
+
+  const renderedDisconnected = useMemo(
+    () => disconnected.map((user) => <UserCard key={user.id} user={user} />),
+    [disconnected]
+  );
+
+  const renderedFavorites = useMemo(
+    () => favorites.map((user) => <UserCard key={user.id} user={user} />),
+    [favorites]
+  );
+
+  const renderedFiltered = useMemo(
+    () => filteredUsers.map((user) => <UserCard key={user.id} user={user} />),
+    [filteredUsers]
+  );
 
   // ✅ Memoized loading state
   const loadingDisplay = useMemo(() => (
@@ -87,27 +111,27 @@ function AdvanceClient() {
         <div className={styles.grid}>
           <div className={styles.column}>
             <h5>متصل ونشط</h5>
-            {renderUsers(connectedActive)}
+            {renderedConnectedActive}
           </div>
 
           <div className={styles.column}>
             <h5>متصل وغير نشط</h5>
-            {renderUsers(connectedInactive)}
+            {renderedConnectedInactive}
           </div>
 
           <div className={styles.column}>
             <h5>غير متصل</h5>
-            {renderUsers(disconnected)}
+            {renderedDisconnected}
           </div>
 
           <div className={styles.column}>
             <h5>المفضلة</h5>
-            {renderUsers(favorites)}
+            {renderedFavorites}
           </div>
         </div>
 
         {/* Mobile List */}
-        <div className={styles.mobileList}>{renderUsers(getFiltered())}</div>
+        <div className={styles.mobileList}>{renderedFiltered}</div>
       </div>
     </div>
   );
